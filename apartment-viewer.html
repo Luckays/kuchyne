@@ -61,7 +61,7 @@ const ceiling=root.querySelector('[data-ceiling]'),screen=root.querySelector('[d
 const hvac=root.querySelector('[data-hvac]'),shutters=root.querySelector('[data-shutters]'),acLegend=root.querySelector('[data-ac-legend]');
 const svcLayer=root.querySelector('[data-service-layer]'),svcPoint=root.querySelector('[data-service-point]'),svcDetail=root.querySelector('[data-service-detail]'),svcLegend=root.querySelector('[data-service-legend]');
 const svc={...model.services,points:[...model.services.points,...model.finishing.items]};
-const modes={practical:['practical'],light:['light'],interior:['light'],socket:['socket','switch','board'],electric:['socket','switch','board','light'],water:['cold','hot','waste','marker'],hood:['hood','marker'],data:['data','marker']};
+const modes={practical:['practical'],light:['light'],interior:[],socket:['socket','switch','board'],electric:['socket','switch','board','light'],water:['cold','hot','waste','marker'],hood:['hood','marker'],data:['data','marker']};
 function pointVisible(p){if(!modes[svcLayer.value].includes(p.kind))return false;if(p.kind==='marker')return svcLayer.value==='hood'?p.id==='H02':svcLayer.value==='water'?p.id==='V00':p.id.startsWith('K-');return true;}
 function serviceVisible(group){if(!group.startsWith('svc_'))return true;return ['light','socket','switch','board','marker','hood','cold','hot','waste','data'].some(k=>group==='svc_'+k&&modes[svcLayer.value].includes(k));}
 function populatePoints(){svcPoint.innerHTML='<option value="">Všechny body vrstvy</option>'+svc.points.filter(pointVisible).map(p=>'<option value="'+p.id+'">'+p.id+' · '+svc.rooms[p.room]+' · '+p.label+'</option>').join('');svcPoint.value='';}

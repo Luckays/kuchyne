@@ -38,7 +38,7 @@ assert.equal(model.ceiling.finished_height,2.48);
 assert.equal(model.boxes.filter(o=>o.name==='Vodicí lišta').length,10);
 assert.equal(model.boxes.filter(o=>o.group==='ac_soffit').length,8);
 assert(!model.boxes.some(o=>['ac_unit','ac_outdoor','ac_pipe'].includes(o.group)));
-assert.equal(model.boxes.filter(o=>o.name==='Otočné dveře').length,6);
+assert.equal(model.boxes.filter(o=>o.name==='Otočné dveře').length,4);
 assert(model.services.points.some(p=>p.id==='Z-PO'&&p.room==='PO'));
 assert(model.doors.items.every(d=>d.clear_height_m===1.95));
 assert.equal(model.boxes.filter(b=>b.name.startsWith('Radiator ')).length,4);
@@ -52,11 +52,24 @@ assert(model.boxes.filter(b=>b.group==='shutter_curtain'&&/Pracovna|Balkonove/.t
 for(const b of model.boxes.filter(b=>b.group==='ceiling'))assert(Math.abs(b.min[2]-2.48)<1e-8);
 assert.equal(model.boxes.filter(b=>b.name.startsWith('Podhled 12 cm')).length,8);
 const bedroomDoor=model.doors.items.find(d=>d.id==='DV3');
-assert.equal(bedroomDoor.type,'wall_slide');assert.equal(bedroomDoor.angle,0);
-const bedroomLeaf=model.boxes.find(b=>b.name==='DV3 Loznice posuvne kridlo');
-assert(bedroomLeaf.max[1]<-.15,'Leaf must stay inside bedroom');
-assert(bedroomLeaf.max[0]+bedroomDoor.slide[0]<5.87,'Open leaf fits before room corner');
-assert(bedroomLeaf.min[0]+bedroomDoor.slide[0]>bedroomDoor.opening[1][0],'Open leaf clears doorway');
+assert.equal(bedroomDoor.type,'hinged');
+assert.equal(bedroomDoor.angle,90);
+assert(!model.boxes.some(b=>b.name.startsWith('DV3 ')&&/posuv|kolejnice/.test(b.name)));
+assert(model.boxes.find(b=>b.name.includes('5BF celo')).max[1]<-3.5);
+assert.equal(model.meshes.filter(o=>o.name.startsWith('Žlutý polštář')).length,3);
+assert.equal(model.boxes.filter(o=>o.name==='Spíž · výsuv').length,5);
+for(const o of model.boxes.filter(o=>o.group==='shutter_curtain'&&!o.hidden)){
+ const clearance=o.min[0]>0?5.87-o.max[0]:o.min[0]+(o.min[0]<-4?4.73:3.60);
+ assert(Math.abs(clearance-.09)<.001);
+}
+const strip=model.boxes.find(o=>o.name.startsWith('L15 '));
+assert(strip.min[1]>-3.6&&strip.max[0]<5.87);
+const hob=model.meshes.find(o=>o.name==='Cerna varna deska');
+const hood=model.boxes.find(o=>o.name.startsWith('Klarstein'));
+for(const axis of [0,1]){
+ const v=hob.vertices.map(p=>p[axis]);
+ assert(Math.abs(Math.max(...v)+Math.min(...v)-hood.min[axis]-hood.max[axis])<.01);
+}
 assert.equal(wcDoor.type,'pocket');assert.equal(wcDoor.angle,0);
 for(const box of model.boxes.filter(b=>b.door_id==='DV7')){
  assert(box.min[0]+wcDoor.slide[0]>=wcDoor.pocket_bounds[0][0]);
@@ -90,14 +103,14 @@ for(const width of [360,900]){
  const ceiling=elements.get('[data-ceiling]');ceiling.checked=true;api.select('bedroom',false);assert(ceiling.checked,'Room selection preserves layers');ceiling.checked=false;
  api.select('bedroom',false);const shut=canvas.toBuffer('image/png');
  elements.get('[data-doors]').checked=true;elements.get('[data-doors]').onchange();
- assert(!canvas.toBuffer('image/png').equals(shut),'Bedroom slider must change the rendered view');
+ assert(!canvas.toBuffer('image/png').equals(shut),'Hinged bedroom door must change the rendered view');
  elements.get('[data-doors]').checked=false;elements.get('[data-doors]').onchange();
  api.select('office',false);const layer=elements.get('[data-service-layer]');layer.value='socket';layer.onchange();
  const options=elements.get('[data-service-point]').innerHTML;
  const ids=[...options.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert(ids.length>0);for(const id of ids)assert.equal(model.services.points.find(p=>p.id===id)?.room,'PR');
  layer.value='interior';layer.onchange();
- for(const name of ['keyboard','laundry','bins','inspect','open','ceiling','screen','doors','hvac','shutters','cleaning','glazing']){const el=elements.get('[data-'+name+']');el.checked=true;el.onchange();el.checked=false;el.onchange();}
- api.select('all');const beforePan=canvas.toBuffer('image/png');api.pan(true);events.pointerdown({clientX:100,clientY:100,pointerId:1});events.pointermove({clientX:125,clientY:115});events.pointerup();assert(!canvas.toBuffer('image/png').equals(beforePan),'Pan must move the rendered view');api.pan(false);events.keydown({key:'ArrowLeft',preventDefault(){}});api.zoom(1.15);
+ for(const name of ['pantry','overhead','keyboard','laundry','bins','inspect','open','ceiling','screen','doors','hvac','shutters','cleaning','glazing']){const el=elements.get('[data-'+name+']');el.checked=true;el.onchange();el.checked=false;el.onchange();}
+ api.select('all');const beforePan=canvas.toBuffer('image/png');api.pan(true);events.pointerdown({clientX:100,clientY:100,pointerId:1});events.pointermove({clientX:125,clientY:115,pointerId:1});events.pointerup({pointerId:1});assert(!canvas.toBuffer('image/png').equals(beforePan),'Pan must move the rendered view');api.pan(false);events.keydown({key:'ArrowLeft',preventDefault(){}});api.zoom(1.15);
  console.log(width+': 10 rooms, 3D/plan, room-scoped points, all toggles OK');
 }
 console.log('Interior geometry checked, source templates resolved, scripts parse.');

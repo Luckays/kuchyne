@@ -1,4 +1,9 @@
 // Shared geometry for all room views.
+const pantry=root.querySelector('[data-pantry]');
+pantry.onchange=()=>{
+ if(pantry.checked&&selectedRoom==='living'&&!selectedPlan){az=-.74;el=.76;}
+ draw();
+};
 const overhead=root.querySelector('[data-overhead]');
 overhead.onchange=()=>draw();
 const cleaning=root.querySelector('[data-cleaning]');
@@ -25,7 +30,7 @@ Object.assign(roomViews, {
   balcony:{b:[-5.01,-.15,-3.6,3.45],c:[-4.3,1.65,1.2],a:-.86,e:.92,room:'BA'}
 });
 Object.assign(roomViews.children,{a:-.6,e:1.04});
-Object.assign(roomViews.bedroom,{a:.67,e:.9});
+Object.assign(roomViews.bedroom,{a:2.55,e:.97});
 function roomFloor(rv){
  if(!rv)return [];
  const bounds=rv.room==='CH'?[[-.12,-3.6,1.205,-.15],[-1.11,-1.3,-.12,-.15]]:[rv.b];

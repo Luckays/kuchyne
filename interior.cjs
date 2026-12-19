@@ -35,21 +35,47 @@ module.exports = function interior(m) {
    box('Zásuvka',[1.28+i*.59,1.54,.11+j*.25],[1.86+i*.59,1.56,.35+j*.25],oak);
  for(const o of m.meshes){
    if(/^(Cerna varna|Varny kruh)/.test(o.name))
-     o.vertices=o.vertices.map(([x,y,z])=>[3.26+y-.915,1.9+3.35-x,z]);
+     o.vertices=o.vertices.map(([x,y,z])=>[2.45+.915-y,1.9+x-3.35,z]);
    if(/^(Jidelni stul|Noha stolu|Zidle )/.test(o.name))
      o.vertices=o.vertices.map(([x,y,z])=>[x+1.11,2.858+(y-2.73)*.839,z]);
  }
- for(const o of m.boxes.filter(o=>o.group==='hood')){
-   const [x,y,z]=o.min,[X,Y,Z]=o.max;
-   o.min=[3.26+y-.91,1.9+3.35-X,z-.1];o.max=[3.26+Y-.91,1.9+3.35-x,Z-.1];
+ // Island axis matches the dining table. The height is indicative.
+ m.boxes=m.boxes.filter(o=>o.group!=='hood');
+ box('Klarstein Velaire 10047355',[2.245,1.695,1.68],[2.655,2.105,2.08],'#242427','hood');
+ for(const y of [1.73,2.07]){
+   box('Velaire · kotvení',[2.26,y-.025,2.45],[2.64,y+.025,2.48],ink,'hood');
+   box('Velaire · LED',[2.29,y-.008,1.676],[2.61,y+.008,1.68],'#fff4d4','hood');
+   for(const x of [2.28,2.62])box('Velaire · lanko',[x-.003,y-.003,2.08],[x+.003,y+.003,2.45],ink,'hood');
  }
- box('Odsávání v desce',[3.23,1.68,.914],[3.29,2.12,.92],ink,'downdraft');
- for(let i=0;i<14;i++)box('Mřížka',[3.233,1.7+i*.03,.92],[3.287,1.705+i*.03,.923],'#999999','downdraft');
- move('Z03','Ostrůvek · varná deska',[3.26,1.9,.45]);
+ for(const [x,X,d] of [[1.05,1.65,.6],[1.65,2.25,.6],[2.25,3.05,.38],[3.05,3.65,.38]]){
+   box('Nástavec',[x,.245,2.2],[X,d-.02,2.48],oak);
+   box('Nástavec · pod kastlíkem',[x,0,2.2],[X,.245,2.295],oak);
+   box('Čelo nástavce',[x+.003,d-.02,2.205],[X-.003,d,2.475],x<2.25?oak:ivory,'r18_door');
+ }
+ // Shorten the wall shelf to free the corner for a 60 cm pantry.
+ for(const o of m.boxes.filter(o=>o.name.startsWith('Police zapad stredni'))){
+   if(o.min[1]>2.8){o.min[1]-=.24;o.max[1]-=.24;}
+   else o.max[1]=Math.min(2.78,o.max[1]);
+ }
+ for(const o of m.meshes.filter(o=>o.name.startsWith('Kytka zapad stredni')))
+   for(const v of o.vertices)v[1]-=.25;
+ box('Spíž · záda',[.02,3.4,0],[.62,3.44,2.48],oak);
+ for(const x of [.02,.6])box('Spíž · bok',[x,2.86,0],[x+.02,3.4,2.48],oak);
+ for(const z of [.06,1.82,2.14,2.45])box('Spíž · police',[.04,2.86,z],[.6,3.4,z+.03],ivory);
+ for(const z of [.13,.48,.83,1.18,1.53]){
+   box('Spíž · výsuv',[.055,2.89,z],[.585,3.38,z+.035],ivory);
+   box('Spíž · čelo výsuvu',[.055,2.875,z],[.585,2.895,z+.13],oak);
+   for(let j=0;j<4;j++)box('Dóza',[.08+j*.125,2.97,z+.035],[.18+j*.125,3.1,z+.23-j*.02],['#dfb26c','#9c5841','#e6d8bc','#828970'][j]);
+ }
+ box('Spíž · dveře',[.02,2.84,.045],[.62,2.86,2.475],oak,'pantry');
+ box('Spíž · úchyt',[.56,2.805,.92],[.58,2.84,1.27],brass,'pantry');
+ box('Odsávání v desce',[2.42,1.68,.914],[2.48,2.12,.92],ink,'downdraft');
+ for(let i=0;i<14;i++)box('Mřížka',[2.423,1.7+i*.03,.92],[2.477,1.705+i*.03,.923],'#999999','downdraft');
+ move('Z03','Ostrůvek · varná deska',[2.45,1.9,.45]);
  move('Z07','Ostrůvek · malé spotřebiče',[1.27,1.88,.74]);
- move('Z05','Rezerva pro stropní digestoř',[3.26,1.9,2.43]);
- move('L02','Světlo u varné desky',[3.86,1.9,2.46]);
- move('L03','Ostrůvek · pracovní světlo',[1.95,1.9,2.46]);
+ move('Z05','Rezerva pro stropní digestoř',[2.45,1.9,2.43]);
+ move('L02','Světlo u varné desky',[3.27,1.9,2.46]);
+ move('L03','Ostrůvek · pracovní světlo',[1.63,1.9,2.46]);
  move('L04','Lustr · barevné foukané sklo',[2.45,2.86,1.68]);
  // Irregular glass pendants, each built from rings.
  box('Rozeta',[2.4,2.4,2.43],[2.5,3.32,2.48],brass);
@@ -73,14 +99,24 @@ module.exports = function interior(m) {
    o.max[0]=o.group==='shutter'?-3.4:-3.545;
    if(o.group==='shutter')o.max[1]=1.12;
  }
+ // Clearance from the inside face of the opening to the blind fabric.
+ for(const o of m.boxes.filter(o=>o.group==='shutter_curtain')){
+   const east=o.min[0]>0,face=east?5.87:o.min[0]<-4?-4.73:-3.6;
+   o.min[0]=face+(east?-.105:.09);
+   o.max[0]=o.min[0]+.015;
+ }
+ for(const [id,x] of [['Z33',5.77],['Z34',5.77],['Z35',-4.63],['Z36',-3.5],['Z37',-3.5]]){
+   const p=s.points.find(p=>p.id===id);
+   move(id,p.label,[x,...p.xyz.slice(1)]);
+ }
  for(const o of m.boxes.filter(o=>o.group==='shutter_curtain'&&o.name.endsWith('lamela 0'))){
    const [x,y]=o.min,Y=o.max[1],bottom=Math.min(...m.boxes.filter(a=>a.name.startsWith(o.name.slice(0,-1))).map(a=>a.min[2]));
-   for(const edge of [y,Y])box('Vodicí lišta',[x-.006,edge-.015,bottom],[x+.036,edge+.015,2.1],'#918c83','shutter');
+   for(const edge of [y,Y])box('Vodicí lišta',[x-.006,edge-.015,bottom],[x+.021,edge+.015,2.1],'#918c83','shutter');
  }
  // High-level service casings, from the office door across the hall.
  for(const [x,y,X,Y] of [[-3.59,.08,4.35,.24],[-3.59,.24,-3.43,.88],[-2.08,-.65,-1.92,.08],[4.19,-.7,4.35,.08],[.3,-2.94,.46,.08],[-.56,-2.94,.3,-2.78],[.46,-2.94,1.65,-2.78],[.46,-1.2,1.65,-1.04]])
    box('Kastlík klimatizace',[x,y,2.3],[X,Y,2.48],'#b4c6bf','ac_soffit');
- // One bed and piano against the oak slat wall, desk facing the window.
+ // One bed and keyboard against the oak slat wall, desk facing the window.
  m.boxes=m.boxes.filter(o=>!/^Detsk|^Byt .* (67E|658|67F|685|68A|68B)\b|^Vysoka skrin (u severni|sever)|^Madlo severni/.test(o.name));
  m.meshes=m.meshes.filter(o=>!/^Byt .* (52F|658|67F)\b/.test(o.name));
  for(let j=0;j<57;j++){
@@ -90,34 +126,50 @@ module.exports = function interior(m) {
  box('Lůžko',[-3.23,-3.56,.04],[-1.24,-2.62,.29],oak);
  box('Matrace',[-3.22,-3.55,.29],[-1.25,-2.63,.47],'#d2ccc0');
  box('Přehoz',[-3.1,-3.54,.47],[-1.37,-2.64,.5],'#999e96');
- for(let i=0;i<3;i++)box('Polštář',[-3.1+i*.58,-3.53,.5],[-2.59+i*.58,-3.32,.81],'#da932c');
- for(const z of [1.32,1.74])box('Police nad postelí',[-2.97,-3.56,z],[-2.19,-3.37,z+.035],ink);
- box('Pianino',[-4.67,-3.55,.09],[-3.31,-3.3,1.06],ink);
- for(const x of [-4.67,-3.36])box('Bočnice',[x,-3.54,0],[x+.05,-3.11,.75],ink);
- box('Klaviatura',[-4.62,-3.32,.69],[-3.36,-3.09,.75],ivory);
- for(let i=0;i<51;i++)if(![2,6].includes(i%7)){
-   const x=-4.6+.024*i;
-   box('Klávesa',[x,-3.31,.75],[x+.014,-3.18,.78],ink);
+ // Soft rounded cushions, tilted against the slats.
+ for(let i=0;i<3;i++){
+   const vertices=[],faces=[];
+   const soft=v=>Math.sign(v)*Math.pow(Math.abs(v),.48);
+   for(let j=0;j<=10;j++)for(let k=0;k<16;k++){
+     const a=k*Math.PI/8,t=(j-5)*Math.PI/10,u=soft(Math.cos(t)*Math.cos(a)),v=soft(Math.cos(t)*Math.sin(a)),w=soft(Math.sin(t));
+     vertices.push([-2.81+i*.56+.26*u,-3.39+.113*v-.045*w,.706+.203*w+.027*u*(i-1)]);
+     const n=j*16+k,next=j*16+(k+1)%16;
+     if(j)faces.push([n-16,next-16,n],[n,next-16,next]);
+   }
+   m.meshes.push({name:'Žlutý polštář '+i,group:'furniture',vertices,faces,color:'#efac32'});
+ }
+ box('Keyboard · tělo',[-4.61,-3.5,.67],[-3.43,-3.13,.77],ink);
+ for(let i=0;i<36;i++){
+   const x=-4.57+.0305*i;
+   box('Bílá klávesa',[x,-3.354,.77],[x+.0295,-3.14,.783],ivory);
+   if(i<35&&![2,6].includes(i%7))box('Černá klávesa',[x+.021,-3.354,.783],[x+.039,-3.22,.805],ink);
+ }
+ box('Keyboard · displej',[-4.1,-3.47,.77],[-3.94,-3.39,.778],'#6bafbc');
+ for(let i=0;i<2;i++){
+   const x=-4.43+i*.79;
+   box('Stojan',[x,-3.34,.04],[x+.035,-3.305,.67],ink);
+   box('Patka',[x,-3.53,.01],[x+.035,-3.09,.04],ink);
  }
  box('Stolička',[-4.23,-2.91,.43],[-3.73,-2.58,.48],ink);
  for(const x of [-4.21,-3.78])for(const y of [-2.9,-2.63])box('Noha',[x,y,0],[x+.032,y+.032,.43],ink);
  box('Pracovní stůl',[-4.67,-2.35,.72],[-4.06,-1.13,.76],ivory);
  for(const x of [-4.54,-4.13])for(const y of [-2.31,-1.2])box('Noha',[x,y,0],[x+.04,y+.04,.72],ivory);
- box('Záda skříně',[-4.7,-.18,.02],[-2.22,-.15,2.47],oak);
+ box('PAX · záda',[-4.73,-.17,.02],[-2.23,-.15,2.36],oak);
  for(let j=0;j<=5;j++){
-   const x=-4.7+j*.492;
-   box('Bok skříně',[x,-.72,.02],[x+.02,-.18,2.47],ivory);
+   const x=-4.73+j*.496;
+   box('Bok skříně',[x,-.73,.02],[x+.02,-.18,2.36],ivory);
  }
- for(const z of [.02,.47,1.98,2.44])box('Police skříně',[-4.7,-.72,z],[-2.22,-.18,z+.03],ivory);
+ for(const z of [.02,.47,1.98,2.33])box('Police skříně',[-4.7,-.73,z],[-2.23,-.18,z+.03],ivory);
  for(let j=0;j<5;j++){
-   const x=-4.7+j*.496;
-   box('Dveře skříně',[x+.004,-.745,.03],[x+.492,-.72,2.47],ivory,'r18_door');
-   box('Knopka',[x+.45,-.77,1],[x+.47,-.745,1.02],brass,'r18_door');
+   const x=-4.73+j*.5;
+   box('Dveře skříně',[x+.004,-.75,.03],[x+.492,-.73,2.36],ivory,'r18_door');
+   box('Knopka',[x+.45,-.78,1],[x+.47,-.75,1.02],brass,'r18_door');
  }
+ box('PAX · horní krycí pás',[-4.73,-.75,2.36],[-2.23,-.15,2.48],ivory);
  for(const [id,label,xyz] of [
-   ['L12','Pracovní světlo nad stolem',[-4.3,-1.74,2.46]],['L13','Pianino',[-4,-3.51,1.47]],
-   ['Z18','Pianino',[-4,-3.57,.32]],['Z19','Pracovní stůl',[-4.69,-1.64,.67]],
-   ['Z20','Pianino · rezerva',[-4.69,-3.08,.65]],['D04','Datová rezerva',[-4.69,-1.31,.67]],
+   ['L12','Pracovní světlo nad stolem',[-4.3,-1.74,2.46]],['L13','Keyboard',[-4,-3.51,1.47]],
+   ['Z18','Keyboard',[-4,-3.57,.32]],['Z19','Pracovní stůl',[-4.69,-1.64,.67]],
+   ['Z20','Keyboard · rezerva',[-4.69,-3.08,.65]],['D04','Datová rezerva',[-4.69,-1.31,.67]],
    ['D05','Data u stolu',[-4.69,-1.83,.67]]])move(id,label,xyz);
  for(const o of [...m.boxes,...m.meshes]){
    if(/^Zidle .* (sedak|operadlo)/.test(o.name))o.color='#b7b531';
@@ -140,16 +192,45 @@ module.exports = function interior(m) {
  box('Displej',[1.175,-1.24,1.68],[1.18,-.97,1.83],ink);
  for(let i=0;i<3;i++)box('Widget',[1.17,-1.21,1.71+i*.034],[1.175,-1.05+i*.02,1.72+i*.034],ivory);
  socket('Z-CH','CH','Chytré zrcadlo',[1.198,-1,1.46]);
- box('Vestavba · záda',[3.15,-3.6,.02],[5.87,-3.57,2.47],oak);
- for(let i=0;i<=6;i++){
-   const x=3.15+i*.45;
-   box('Vestavba · bok',[x,-3.57,.02],[x+.02,-3.22,2.47],oak);
-   if(i===6)break;
-   for(let j=0;j<6;j++)box('Police',[x,-3.57,.04+j*.48],[x+.45,-3.22,.06+j*.48],oak);
-   box('Otočné dveře',[x+.013,-3.2,.03],[x+.457,-3.18,2.46],ivory,'r18_door');
-   const h=x+(i%2?.046:.424);
-   box('Úchytka',[h,-3.18,.85],[h+.014,-3.16,1.28],brass,'r18_door');
+ // Bed faces the entry, with fitted cupboards on each side of the door.
+ const rotateBed=([x,y,z])=>[4.51-(y+1.7)*.94,x-6.75,z];
+ for(const o of m.meshes.filter(o=>o.name.includes('5BF')))o.vertices=o.vertices.map(rotateBed);
+ for(const o of m.boxes.filter(o=>/5BF|^Loznice (velky|obraz)/.test(o.name))){
+   const a=rotateBed(o.min),b=rotateBed(o.max);
+   o.min=[b[0],a[1],a[2]];o.max=[a[0],b[1],b[2]];
  }
+ m.boxes=m.boxes.filter(o=>!/68C|68D|^DV3 (?!zaruben)/.test(o.name));
+ for(const x of [3.18,5.43])box('Noční stolek',[x,-3.59,.08],[x+.4,-3.17,.54],ink);
+ for(const [id,x,z] of [['L17',3.38,1.1],['L18',5.63,1.1],['Z23',3.38,.65],['Z24',5.63,.65],['S11',3.48,.8],['S12',5.53,.8]]){
+   const left=x<4;
+   move(id,(id[0]==='L'?'Čtení':id[0]==='Z'?'Noční stolek':'Vypínač u postele')+(left?' vlevo':' vpravo'),[x,-3.55,z]);
+ }
+ move('L15','LED nad čelem',[4.51,-3.52,2.44]);
+ const strip=m.boxes.find(o=>o.name.startsWith('L15 '));
+ strip.min=[3.335,-3.54,2.428];strip.max=[5.685,-3.50,2.452];
+ move('S05','Ložnice · hlavní světlo',[3.715,-.17,1.1]);
+ move('S17','Roleta ložnice',[3.715,-.17,.96]);
+ for(const [x,X,count] of [[3.15,3.67,1],[4.63,5.86,3]]){
+   box('Vestavba · záda',[x,-.18,.02],[X,-.15,2.48],oak);
+   for(const z of [.03,.48,.93,1.38,1.83,2.44])box('Police',[x,-.72,z],[X,-.18,z+.03],oak);
+   for(let i=0;i<count;i++){
+     const w=(X-x)/count,l=x+i*w;
+     box('Vestavba · bok',[l,-.72,.02],[l+.018,-.18,2.48],oak);
+     box('Otočné dveře',[l+.003,-.74,.03],[l+w-.003,-.72,2.47],ivory,'r18_door');
+     const h=l+(i%2?.04:w-.05);
+     box('Úchytka',[h,-.77,.85],[h+.014,-.74,1.28],brass,'r18_door');
+   }
+   box('Vestavba · bok',[X-.018,-.72,.02],[X,-.18,2.48],oak);
+ }
+ const door=m.doors.items.find(o=>o.id==='DV3');
+ Object.assign(door,{type:'hinged',hinge:[4.526,-.14],angle:90,leaf_width_m:.745,status:'Otočné do ložnice'});
+ delete door.slide;
+ function leaf(name,min,max,color){
+   box('DV3 '+name,min,max,color,'door_leaf');
+   m.boxes.at(-1).door_id='DV3';
+ }
+ leaf('otočné křídlo',[3.781,-.16,.01],[4.526,-.12,1.945],oak);
+ for(const y of [-.21,-.12])leaf('klika',[3.82,y,1],[3.94,y+.05,1.025],ink);
  // Storage only on the glazed loggia.
  box('Koda 2 · stolek',[-4.82,2.62,.82],[-4.06,3.4,.86],oak);
  for(const x of [-4.8,-4.12])for(const y of [2.64,3.34])box('Noha',[x,y,0],[x+.04,y+.04,.82],ink);
