@@ -39,6 +39,40 @@ function selectRoom(key,plan=false){
  populatePoints();draw();
 }
 window.apartmentUI={select:selectRoom,pan(enabled){panMode=enabled;canvas.style.cursor=enabled?'move':'grab';},reset(){ceiling.checked=false;hvac.checked=false;cut.checked=true;panX=0;panY=0;draw();},zoom(factor){zoom=Math.max(.55,Math.min(2.5,zoom*factor));draw();}};
+// Gestures: left drag rotates (or pans in pan mode), right/middle drag or Shift pans,
+// two fingers pan and pinch-zoom, wheel zooms, double click restores the room view.
+const ZOOM_MIN=.55,ZOOM_MAX=2.5,pointers=new Map();
+let gesture=null;
+const clampZoom=z=>Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,z));
+function pinchState(){const [a,b]=[...pointers.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+ canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2)gesture={type:'pinch',...pinchState()};
+ else if(pointers.size===1)gesture={type:panMode||e.button===1||e.button===2||e.shiftKey?'pan':'rotate',x:e.clientX,y:e.clientY};
+ canvas.style.cursor='grabbing';
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId)||!gesture)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(gesture.type==='pinch'&&pointers.size>=2){const s=pinchState();zoom=clampZoom(zoom*s.d/gesture.d);panX+=s.x-gesture.x;panY+=s.y-gesture.y;gesture={type:'pinch',...s};draw();return;}
+ if(pointers.size!==1)return;
+ const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture.x=e.clientX;gesture.y=e.clientY;
+ if(gesture.type==='pan'){panX+=dx;panY+=dy;}else{az-=dx*.008;el=Math.max(-.3,Math.min(1.57,el+dy*.006));}
+ draw();
+});
+function releasePointer(e){
+ pointers.delete(e.pointerId);
+ if(pointers.size===1){const [p]=pointers.values();gesture={type:panMode?'pan':'rotate',x:p.x,y:p.y};}
+ else if(!pointers.size){gesture=null;canvas.style.cursor=panMode?'move':'grab';}
+}
+canvas.addEventListener('pointerup',releasePointer);canvas.addEventListener('pointercancel',releasePointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();const next=clampZoom(zoom*Math.exp(-e.deltaY*.0015));
+ // Zoom toward the cursor so the inspected detail stays under the pointer.
+ const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left-r.width/2,my=e.clientY-r.top-r.height/2,k=next/zoom;
+ panX=mx-(mx-panX)*k;panY=my-(my-panY)*k;zoom=next;draw();},{passive:false});
+canvas.addEventListener('dblclick',()=>selectRoom(selectedRoom,selectedPlan));
 svcLayer.onchange=()=>{populatePoints();draw();};
 svcPoint.onchange=draw;
 cut.onchange=draw;cleaning.onchange=draw;openDW.onchange=draw;ceiling.onchange=draw;
