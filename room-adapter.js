@@ -47,7 +47,7 @@ const clampZoom=z=>Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,z));
 function pinchState(){const [a,b]=[...pointers.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
- canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
+ canvas.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===2)gesture={type:'pinch',...pinchState()};
  else if(pointers.size===1)gesture={type:panMode||e.button===1||e.button===2||e.shiftKey?'pan':'rotate',x:e.clientX,y:e.clientY};

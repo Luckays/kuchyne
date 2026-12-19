@@ -23,9 +23,20 @@
     nav.querySelectorAll('a').forEach(a=>{if(a.dataset.room===current){a.setAttribute('aria-current','page');if(nav.scrollWidth>nav.clientWidth){const ra=a.getBoundingClientRect(),rn=nav.getBoundingClientRect();nav.scrollLeft+=ra.left-rn.left-(rn.width-ra.width)/2;}}else a.removeAttribute('aria-current');});
     document.querySelectorAll('[data-for]').forEach(el=>el.hidden=current!=='all'&&!el.dataset.for.split(' ').includes(current));
     $('#oven-note').hidden=current!=='balcony';
+    document.querySelectorAll('.layer-groups .group').forEach(g=>g.hidden=![...g.querySelectorAll('label')].some(l=>!l.hidden));
+    document.querySelector('.app').dataset.room=current;
+    syncLayers();
     window.apartmentUI.select(current,plan);
     $('#load-status').textContent='';
   }
+  const toggles=[...document.querySelectorAll('.layer-card input[type=checkbox]')];
+  const isDefault=i=>i.checked===i.defaultChecked;
+  function syncLayers(){
+    const changed=toggles.filter(i=>!isDefault(i)&&!i.closest('[hidden]')).length;
+    $('#layers-reset').hidden=!changed;$('#layers-count').textContent=changed;
+    toggles.forEach(i=>i.closest('label').classList.toggle('on',i.checked));
+  }
+  function resetLayers(){toggles.filter(i=>!isDefault(i)).forEach(i=>{i.checked=i.defaultChecked;i.dispatchEvent(new Event('change'));});syncLayers();}
   function step(d){location.hash=keys[(keys.indexOf(current)+d+keys.length)%keys.length];}
   function changeMode(next){plan=next;$('#view-3d').setAttribute('aria-pressed',String(!plan));$('#view-plan').setAttribute('aria-pressed',String(plan));$('#view-caption').textContent=(plan?'Půdorys':'3D pohled')+' · '+rooms[current].name;window.apartmentUI.select(current,plan);}
   function toggleFullscreen(){
@@ -39,7 +50,7 @@
   $('#view-3d').onclick=()=>changeMode(false);
   $('#view-plan').onclick=()=>changeMode(true);
   $('#pan-mode').onclick=()=>setPan(!pan);
-  $('#reset-view').onclick=()=>{setPan(false);window.apartmentUI.reset();changeMode(plan);};
+  $('#reset-view').onclick=()=>{setPan(false);window.apartmentUI.reset();changeMode(plan);syncLayers();};
   $('#zoom-in').onclick=()=>window.apartmentUI.zoom(1.15);
   $('#zoom-out').onclick=()=>window.apartmentUI.zoom(1/1.15);
   $('#room-prev').onclick=()=>step(-1);
@@ -48,6 +59,8 @@
   document.addEventListener('fullscreenchange',syncFullscreen);
   $('#help-open').onclick=()=>help.showModal();
   help.addEventListener('click',e=>{if(e.target===help)help.close();});
+  toggles.forEach(i=>i.addEventListener('change',()=>setTimeout(syncLayers)));
+  $('#layers-reset').onclick=resetLayers;
   $('#lock').onclick=()=>location.reload();
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,dialog'))return;

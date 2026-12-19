@@ -5,20 +5,33 @@
 <aside class="sidebar"><a class="brand" href="#all"><span class="brand-mark">⌂</span><span>Náš byt<small>NÁVRH INTERIÉRU</small></span></a><p class="nav-label">Místnosti</p><nav id="rooms" aria-label="Místnosti bytu"></nav></aside>
 <main id="workspace"><header class="page-head"><div class="title-row"><button id="room-prev" class="step" aria-label="Předchozí místnost">‹</button><div><p class="eyebrow" id="room-position">Přehled</p><h1 id="room-title">Celý byt</h1></div><button id="room-next" class="step" aria-label="Další místnost">›</button></div><div class="head-actions"><button id="help-open" class="quiet" aria-haspopup="dialog">Jak ovládat</button><button id="lock" class="quiet">Zamknout</button></div></header>
 <div class="work-grid"><section class="viewer-card" aria-label="Model bytu"><div class="viewer-toolbar"><div class="segmented" aria-label="Pohled"><button id="view-3d" aria-pressed="true">3D pohled</button><button id="view-plan" aria-pressed="false">Půdorys</button></div><div class="toolbar-actions"><button id="pan-mode" class="tool" data-pan-mode aria-pressed="false" title="Tažením posouvat místo otáčení">✥ Posouvat</button><button id="reset-view" class="tool" title="Výchozí pohled místnosti (dvojklik do modelu)">↺ Výchozí pohled</button><button id="fullscreen" class="tool" aria-pressed="false" title="Na celou obrazovku">⛶<span class="label"> Celá obrazovka</span></button></div></div><div class="canvas-wrap"><canvas tabindex="0" role="img" aria-label="Interaktivní model bytu. Tažením se otáčí, pravým tlačítkem nebo se Shiftem posouvá, kolečkem přibližuje. Šipky otáčejí, plus a minus přibližují, nula vrací výchozí pohled."></canvas><div class="zoom-tools"><button id="zoom-in" aria-label="Přiblížit">+</button><button id="zoom-out" aria-label="Oddálit">−</button></div></div><div class="viewer-bottom"><span id="view-caption">Celý byt</span><span id="interaction-hint"></span></div><p id="load-status" role="status">Načítám model…</p></section>
-<aside class="layer-card" aria-labelledby="layers-title"><h2 id="layers-title">Zobrazení</h2><div class="quick-controls"><label><input data-cut type="checkbox" checked> Snížit stěny</label><label><input data-doors type="checkbox"> Otevřít dveře</label></div><details class="layer-section" open><summary>Vybavení</summary><div id="room-options" class="options">
-<label data-for="living"><input data-overhead type="checkbox"> Stropní digestoř místo odsávání v desce</label>
-<label data-for="office"><input data-keyboard type="checkbox"> Keyboard místo gauče</label>
+<aside class="layer-card" aria-labelledby="layers-title"><div class="layer-head"><h2 id="layers-title">Zobrazení</h2><button id="layers-reset" class="quiet" hidden>Vypnout vše <span id="layers-count" class="count"></span></button></div>
+<div id="room-options" class="layer-groups">
+<fieldset class="group"><legend>Pohled</legend>
+<label><input data-cut type="checkbox" checked> Snížit stěny</label>
+<label><input data-ceiling type="checkbox"> Zobrazit podhled</label>
+<label><input data-inspect type="checkbox"> Odkrýt čela skříní</label>
+</fieldset>
+<fieldset class="group"><legend>Dveře a okna</legend>
+<label><input data-doors type="checkbox"> Otevřít dveře</label>
+<label data-for="living office children bedroom"><input data-shutters type="checkbox"> Stáhnout elektrické rolety</label>
 <label data-for="balcony"><input data-glazing type="checkbox"> Odsunout zasklení lodžie</label>
-<label data-for="wardrobe"><input data-cleaning type="checkbox"> Otevřít skříň na vysavač</label>
-<label data-for="wardrobe hall"><input data-laundry type="checkbox"> Vysunout koš na prádlo</label>
+</fieldset>
+<fieldset class="group"><legend>Kuchyň</legend>
+<label data-for="living"><input data-overhead type="checkbox"> Stropní digestoř místo odsávání v desce</label>
 <label data-for="living"><input data-bins type="checkbox"> Vysunout koše pod dřezem</label>
 <label data-for="living"><input data-open type="checkbox"> Otevřít myčku</label>
+</fieldset>
+<fieldset class="group"><legend>Obývák a pracovna</legend>
 <label data-for="living"><input data-screen type="checkbox"> Stáhnout projekční plátno</label>
-<label><input data-inspect type="checkbox"> Odkrýt čela skříní</label>
-<label><input data-ceiling type="checkbox"> Zobrazit podhled</label>
-<label data-for="living office children bedroom"><input data-shutters type="checkbox"> Stáhnout elektrické rolety</label>
-</div></details>
-<details class="layer-section" id="technical"><summary>Světla a rozvody</summary><div class="technical-fields"><label>Vrstva<select data-service-layer><option value="interior" selected>Interiér bez značek</option><option value="practical">Vybavení a detaily</option><option value="light">Světla</option><option value="socket">Zásuvky a vypínače</option><option value="electric">Elektrotrasy</option><option value="water">Voda a odpady</option><option value="data">Data a AV</option></select></label><label>Bod v této místnosti<select data-service-point aria-label="Bod instalace"></select></label></div><p data-service-detail class="small" aria-live="polite"></p><p data-service-legend class="small"></p><label class="check"><input type="checkbox" data-hvac> Kastlíky klimatizace</label></details><p class="small" data-for="balcony" id="oven-note">Ooni Koda 2 · pouze uložení. Na zasklené lodžii pec nezapalovat.</p></aside></div>
+<label data-for="office"><input data-keyboard type="checkbox"> Keyboard místo gauče</label>
+</fieldset>
+<fieldset class="group"><legend>Šatna a chodba</legend>
+<label data-for="wardrobe"><input data-cleaning type="checkbox"> Otevřít skříň na vysavač</label>
+<label data-for="wardrobe hall"><input data-laundry type="checkbox"> Vysunout koš na prádlo</label>
+</fieldset>
+</div>
+<details class="layer-section" id="technical"><summary>Světla a rozvody <span class="summary-note">značky, trasy, klimatizace</span></summary><div class="technical-fields"><label>Vrstva<select data-service-layer><option value="interior" selected>Interiér bez značek</option><option value="practical">Vybavení a detaily</option><option value="light">Světla</option><option value="socket">Zásuvky a vypínače</option><option value="electric">Elektrotrasy</option><option value="water">Voda a odpady</option><option value="data">Data a AV</option></select></label><label>Bod v této místnosti<select data-service-point aria-label="Bod instalace"></select></label></div><p data-service-detail class="small" aria-live="polite"></p><p data-service-legend class="small"></p><label class="check"><input type="checkbox" data-hvac> Kastlíky klimatizace</label></details><p class="small" data-for="balcony" id="oven-note">Ooni Koda 2 · pouze uložení. Na zasklené lodžii pec nezapalovat.</p></aside></div>
 
 </main></div>
 <dialog id="help" aria-labelledby="help-title"><form method="dialog"><h2 id="help-title">Jak ovládat model</h2>
