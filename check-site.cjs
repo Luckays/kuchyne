@@ -109,6 +109,12 @@ for(const width of [360,900]){
  const options=elements.get('[data-service-point]').innerHTML;
  const ids=[...options.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert(ids.length>0);for(const id of ids)assert.equal(model.services.points.find(p=>p.id===id)?.room,'PR');
  layer.value='interior';layer.onchange();
+ api.select('hall',false);
+ const day=canvas.toBuffer('image/png'),night=elements.get('[data-night]');
+ night.checked=true;night.onchange();
+ assert(!day.equals(canvas.toBuffer('image/png')));
+ night.checked=false;night.onchange();
+ assert(day.equals(canvas.toBuffer('image/png')));
  for(const name of ['pantry','overhead','keyboard','laundry','bins','inspect','open','ceiling','screen','doors','hvac','shutters','cleaning','glazing']){const el=elements.get('[data-'+name+']');el.checked=true;el.onchange();el.checked=false;el.onchange();}
  api.select('all');const beforePan=canvas.toBuffer('image/png');api.pan(true);events.pointerdown({clientX:100,clientY:100,pointerId:1});events.pointermove({clientX:125,clientY:115,pointerId:1});events.pointerup({pointerId:1});assert(!canvas.toBuffer('image/png').equals(beforePan),'Pan must move the rendered view');api.pan(false);events.keydown({key:'ArrowLeft',preventDefault(){}});api.zoom(1.15);
  console.log(width+': 10 rooms, 3D/plan, room-scoped points, all toggles OK');

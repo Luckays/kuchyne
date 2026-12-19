@@ -163,6 +163,26 @@ const opened=openDW.checked&&b.group==='dishwasher_door';
      }
    }
  }
+ // Reconstruct each visible surface relative to the strip from orthographic depth.
+ // This keeps the orange falloff on the floor when rotating, zooming and panning.
+ if(night.checked&&(!focus||focus==='hall')){
+   const lamp=model.hallLight,origin=project(lamp.xyz);
+   for(let i=0;i<zbuf.length;i++){
+     if(zbuf[i]<-1e10)continue;
+     const u=((i%pw+.5)/ratio-origin[0])/scale;
+     const v=(origin[1]-(Math.floor(i/pw)+.5)/ratio)/scale;
+     const d=zbuf[i]-origin[2];
+     const x=u*right[0]+v*up[0]+d*eye[0];
+     const y=Math.max(0,Math.abs(u*right[1]+v*up[1]+d*eye[1])-lamp.length/2);
+     const z=v*up[2]+d*eye[2];
+     const glow=x<.025&&z<.12?Math.exp(-5*x*x-10*y*y-25*Math.max(0,z)**2):0;
+     const led=Math.abs(x)<.012&&y===0&&Math.abs(z)<.014;
+     const j=i*4;
+     pix[j]=led?255:pix[j]*.29+222*glow;
+     pix[j+1]=led?182:pix[j+1]*.32+87*glow;
+     pix[j+2]=led?65:pix[j+2]*.42+7*glow;
+   }
+ }
  ctx.putImageData(raster,0,0);
     if(hvac.checked&&!focus&&el>1.5){
       ctx.font='12px system-ui';ctx.textAlign='center';

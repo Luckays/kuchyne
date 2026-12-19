@@ -186,6 +186,13 @@ module.exports = function interior(m) {
  }
  socket('Z-PO','PO','Napájení osvětlení za skříní',[-2.53,-.17,.35]);
  box('LED skříně',[-4.68,-.71,2.1],[-2.25,-.69,2.13],'#ffe7ac');
+ // Hall side of the bathroom partition, below the smart mirror.
+ const lamp=m.hallLight={xyz:[1.181,-1,.18],length:.5,control:'Soumrakové čidlo'};
+ const [lx,ly,lz]=lamp.xyz,half=lamp.length/2;
+ box('Chodba · profil LED',[lx+.005,ly-half-.005,lz-.016],[1.205,ly+half+.005,lz+.016],ink);
+ box('Chodba · difuzor',[lx,ly-half,lz-.009],[lx+.005,ly+half,lz+.009],ivory);
+ s.points.push({id:'L-CH',room:'CH',kind:'light',label:'Oranžová lišta pod zrcadlem · soumrakové čidlo',
+   xyz:lamp.xyz,control:lamp.control,count:1,circuit:'',status:'návrh',note:'Za tmy zapnout, za světla vypnout.'});
  const mirror=m.boxes.find(o=>o.name==='D07 zrcadlo chodba');
  mirror.name='Chodba · chytré zrcadlo';mirror.color='#93adb3';
  for(const y of [-1.29,-.73])box('LED zrcadla',[1.178,y,.3],[1.19,y+.018,1.98],'#fff4d4');

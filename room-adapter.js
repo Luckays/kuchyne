@@ -1,4 +1,6 @@
 // Shared geometry for all room views.
+const night=root.querySelector('[data-night]');
+night.onchange=()=>draw();
 const pantry=root.querySelector('[data-pantry]');
 pantry.onchange=()=>{
  if(pantry.checked&&selectedRoom==='living'&&!selectedPlan){az=-.74;el=.76;}
