@@ -38,7 +38,7 @@ assert.equal(model.ceiling.finished_height,2.48);
 assert.equal(model.boxes.filter(o=>o.name==='Vodicí lišta').length,10);
 assert.equal(model.boxes.filter(o=>o.group==='ac_soffit').length,8);
 assert(!model.boxes.some(o=>['ac_unit','ac_outdoor','ac_pipe'].includes(o.group)));
-assert.equal(model.boxes.filter(o=>o.name==='Otočné dveře').length,4);
+assert.equal(model.boxes.filter(o=>o.name==='Otočné dveře').length,3);
 assert(model.services.points.some(p=>p.id==='Z-PO'&&p.room==='PO'));
 assert(model.doors.items.every(d=>d.clear_height_m===1.95));
 assert.equal(model.boxes.filter(b=>b.name.startsWith('Radiator ')).length,4);
@@ -51,6 +51,11 @@ assert(model.boxes.filter(b=>b.group==='shutter_curtain'&&/Pokoj|Detsky/.test(b.
 assert(model.boxes.filter(b=>b.group==='shutter_curtain'&&/Pracovna|Balkonove/.test(b.name)).every(b=>b.min[0]>-3.60));
 for(const b of model.boxes.filter(b=>b.group==='ceiling'))assert(Math.abs(b.min[2]-2.48)<1e-8);
 assert.equal(model.boxes.filter(b=>b.name.startsWith('Podhled 12 cm')).length,8);
+const mattress=model.boxes.find(o=>o.name==='Matrace');
+assert(Math.abs(mattress.max[1]-mattress.min[1]-1.4)<1e-6);
+assert(Math.abs(mattress.max[0]-mattress.min[0]-2)<1e-6);
+assert.equal(model.boxes.filter(o=>o.name==='Vestavba · horní čelo').length,3);
+assert.equal(model.boxes.filter(o=>o.name==='Nika · police').length,6);
 const bedroomDoor=model.doors.items.find(d=>d.id==='DV3');
 assert.equal(bedroomDoor.type,'hinged');
 assert.equal(bedroomDoor.angle,90);
@@ -115,7 +120,8 @@ for(const width of [360,900]){
  assert(!day.equals(canvas.toBuffer('image/png')));
  night.checked=false;night.onchange();
  assert(day.equals(canvas.toBuffer('image/png')));
- for(const name of ['pantry','overhead','keyboard','laundry','bins','inspect','open','ceiling','screen','doors','hvac','shutters','cleaning','glazing']){const el=elements.get('[data-'+name+']');el.checked=true;el.onchange();el.checked=false;el.onchange();}
+ api.select('living',false);
+ for(const name of ['counter-detail','cold','pantry','overhead','keyboard','laundry','bins','inspect','open','ceiling','screen','doors','hvac','shutters','cleaning','glazing']){const el=elements.get('[data-'+name+']');el.checked=true;el.onchange();el.checked=false;el.onchange();}
  api.select('all');const beforePan=canvas.toBuffer('image/png');api.pan(true);events.pointerdown({clientX:100,clientY:100,pointerId:1});events.pointermove({clientX:125,clientY:115,pointerId:1});events.pointerup({pointerId:1});assert(!canvas.toBuffer('image/png').equals(beforePan),'Pan must move the rendered view');api.pan(false);events.keydown({key:'ArrowLeft',preventDefault(){}});api.zoom(1.15);
  console.log(width+': 10 rooms, 3D/plan, room-scoped points, all toggles OK');
 }

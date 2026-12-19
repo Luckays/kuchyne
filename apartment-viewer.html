@@ -79,7 +79,7 @@ const meshTriangles=[];
 function splitTri(v,n,color,group){meshTriangles.push({v,n,color,group});}
 for(const m of model.meshes){for(const f of m.faces){const v=f.map(i=>m.vertices[i]);const a=v[1].map((x,k)=>x-v[0][k]),b=v[2].map((x,k)=>x-v[0][k]);let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const l=Math.hypot(...n);if(l<1e-10)continue;n=n.map(x=>x/l);splitTri(v,n,m.color,m.name.startsWith(model.music_variant.hide_mesh_prefix)?'variant_sofa':m.group);}}
 function draw(){
- const rv=roomViews[focus];
+ const rv=focus==='living'&&kitchenDetail.checked?{...roomViews.living,b:[1.04,0,3.68,3.45],detail:true,c:[2.38,1.72,1.2]}:roomViews[focus];
  if(acLegend)acLegend.hidden=!hvac.checked;
  const css=getComputedStyle(root), fg=css.getPropertyValue('--foreground').trim()||'#232323',bg=css.getPropertyValue('--background').trim()||'#faf9f6', muted=css.getPropertyValue('--border').trim()||'#b8b8b3';
  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));
@@ -95,6 +95,7 @@ function draw(){
  const project=p=>{const q=raw(p);return [w/2+(q[0]-(x0+x1)/2)*scale,h/2+(q[1]-(y0+y1)/2)*scale,q[2]];};
  const polys=[];
  for(const b of model.boxes.concat(keyboard.checked?model.music_variant.boxes:[]).concat(rv?[{name:'View floor',group:'floor',min:[rv.b[0],rv.b[1],-.06],max:[rv.b[2],rv.b[3],0],color:'#c5bba6'}]:[])){if(rv&&b.group==='floor'&&b.name!=='View floor')continue;
+ if(rv?.detail&&['door_leaf','door_frame','projection','screen'].includes(b.group))continue;
  if(inspect.checked&&b.group==='r18_door')continue;
  if(inspect.checked&&b.name.startsWith('Satna ')&&(/ bok | zada| vodorovna /.test(b.name)))continue;
  if(rv&&(b.max[0]<rv.b[0]-.06||b.min[0]>rv.b[2]+.06||b.max[1]<rv.b[1]-.06||b.min[1]>rv.b[3]+.06))continue;
@@ -112,6 +113,8 @@ function draw(){
    if(b.group==='ceiling'&&!ceiling.checked)continue;
    if(!ceiling.checked&&['LuxeAir navrh tela','Platno zapustene pouzdro'].includes(b.name))continue;
    if(b.group==='screen'&&!screen.checked)continue;
+   if(b.group==='ceiling_edge'&&!ceiling.checked)continue;
+   if(b.group==='bed_art'&&cut.checked&&Math.sin(az)<0)continue;
    if(focus==='corner'&&b.min[2]>1.3)continue;
    if(focus==='cinema'&&b.max[0]<3.7)continue;
    if(focus==='ceiling'&&b.max[2]<1.3)continue;
@@ -131,7 +134,7 @@ const opened=openDW.checked&&b.group==='dishwasher_door';
     const pt=(u,t)=>project(p0.map((x,i)=>x+du[i]*u+dv[i]*t));
     for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
       const pts=[pt(i/nu,j/nv),pt((i+1)/nu,j/nv),pt((i+1)/nu,(j+1)/nv),pt(i/nu,(j+1)/nv)];
-      polys.push({pts,depth:pts.reduce((s,p)=>s+p[2],0)/4,n,color:b.color});
+      polys.push({pts,depth:pts.reduce((s,p)=>s+p[2],0)/4,n,color:b.color,material:b.material});
     }
    }
  }
@@ -147,6 +150,24 @@ const opened=openDW.checked&&b.group==='dishwasher_door';
  const pw=canvas.width,ph=canvas.height;
  const raster=ctx.createImageData(pw,ph),pix=raster.data,zbuf=new Float32Array(pw*ph);zbuf.fill(-1e20);
  const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+ // Material coordinates are fixed in the apartment, independent of camera zoom.
+ const origin=project([0,0,0]);
+ function finish(material,normal,rgb,xx,yy,depth,index){
+   const u=((xx+.5)/ratio-origin[0])/scale;
+   const v=(origin[1]-(yy+.5)/ratio)/scale;
+   const d=depth-origin[2];
+   const x=u*right[0]+v*up[0]+d*eye[0],y=u*right[1]+v*up[1]+d*eye[1],z=v*up[2]+d*eye[2];
+   const a=Math.abs(normal[0])>.5?y:x,b=Math.abs(normal[2])>.5?y:z;
+   let tint;
+   if(material==='oak'){
+     const grain=a*245+1.6*Math.sin(a*23+b*4)+.48*Math.sin(b*10);
+     tint=3*Math.sin(grain)+2*Math.sin(grain*2.7)+3*Math.sin(52*a);
+   }else{
+     const vein=13*a+21*b+2*Math.sin(28*a-17*b)+.45*Math.cos(88*b);
+     tint=10*Math.sin(vein)+9*Math.sin(3*vein)+12*Math.cos(146*a)*Math.sin(122*b)+6*Math.sin(312*a+205*b);
+   }
+   for(let ch=0;ch<3;ch++)pix[index+ch]=rgb[ch]+tint;
+ }
  for(const p of polys){
    const shade=.80+.20*Math.max(0,p.n[2])+.07*Math.max(0,-p.n[1]);
    const rgb=[1,3,5].map(i=>Math.min(255,Math.round(parseInt(p.color.slice(i,i+2),16)*shade)));
@@ -160,6 +181,7 @@ const opened=openDW.checked&&b.group==='dishwasher_door';
        if(u<-.00001||v<-.00001||t<-.00001)continue;
        const z=u*a[2]+v*b[2]+t*c[2],i=yy*pw+xx;if(z<=zbuf[i]+.0000001)continue;
        zbuf[i]=z;const j=i*4;pix[j]=rgb[0];pix[j+1]=rgb[1];pix[j+2]=rgb[2];pix[j+3]=255;
+       if(p.material)finish(p.material,p.n,rgb,xx,yy,z,j);
      }
    }
  }

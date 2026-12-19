@@ -1,9 +1,19 @@
 // Shared geometry for all room views.
 const night=root.querySelector('[data-night]');
 night.onchange=()=>draw();
+const kitchenDetail=root.querySelector('[data-counter-detail]');
+kitchenDetail.onchange=()=>{
+ if(selectedRoom==='living')selectRoom('living',selectedPlan);
+ else if(kitchenDetail.checked)location.hash='living';
+};
+const cold=root.querySelector('[data-cold]');
+cold.onchange=()=>{if(cold.checked)pantry.checked=true;pantry.onchange();};
 const pantry=root.querySelector('[data-pantry]');
 pantry.onchange=()=>{
- if(pantry.checked&&selectedRoom==='living'&&!selectedPlan){az=-.74;el=.76;}
+ if(pantry.checked&&selectedRoom==='living'){
+   kitchenDetail.checked=false;
+   if(!selectedPlan){az=-.74;el=.76;}
+ }
  draw();
 };
 const overhead=root.querySelector('[data-overhead]');
@@ -24,7 +34,7 @@ function clipRoomPolygon(vertices,bounds,pad){
  return result;
 }
 Object.assign(roomViews, {
-  living:{b:[0,0,5.87,3.45],c:[2.94,1.72,1.1],a:2.24,e:.9,room:'OB'},
+  living:{b:[0,0,5.87,3.45],c:[2.94,1.72,1.1],a:2.03,e:.7,room:'OB'},
   bath:{b:[1.305,-2.55,3.05,-.15],c:[2.18,-1.35,1.1],a:-.85,e:.8,room:'KO'},
   wc:{b:[1.305,-3.6,3.05,-2.55],c:[2.18,-3.07,1],a:-.9,e:.95,room:'WC'},
   wardrobe:{b:[-1.11,-3.6,-.12,-1.3],c:[-.615,-2.45,1.05],a:-.7,e:.85,room:'SA'},
@@ -32,7 +42,7 @@ Object.assign(roomViews, {
   balcony:{b:[-5.01,-.15,-3.6,3.45],c:[-4.3,1.65,1.2],a:-.86,e:.92,room:'BA'}
 });
 Object.assign(roomViews.children,{a:-.6,e:1.04});
-Object.assign(roomViews.bedroom,{a:2.55,e:.97});
+Object.assign(roomViews.bedroom,{a:-1.49,e:.65});
 function roomFloor(rv){
  if(!rv)return [];
  const bounds=rv.room==='CH'?[[-.12,-3.6,1.205,-.15],[-1.11,-1.3,-.12,-.15]]:[rv.b];
@@ -43,6 +53,7 @@ function selectRoom(key,plan=false){
  selectedRoom=key;selectedPlan=plan;activeRoom=key==='all'?null:roomViews[key]?.room;
  focus=key==='all'?false:key;zoom=1;panX=0;panY=0;
  const rv=roomViews[key];az=plan?-Math.PI/2:(rv?.a??-.85);el=plan?Math.PI/2:(rv?.e??.95);
+ if(key==='living'&&kitchenDetail.checked&&!plan){az=1.98;el=.54;}
  populatePoints();draw();
 }
 window.apartmentUI={select:selectRoom,pan(enabled){panMode=enabled;canvas.style.cursor=enabled?'move':'grab';},reset(){ceiling.checked=false;hvac.checked=false;cut.checked=true;panX=0;panY=0;draw();},zoom(factor){zoom=Math.max(.55,Math.min(2.5,zoom*factor));draw();}};

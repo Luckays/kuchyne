@@ -47,10 +47,56 @@ module.exports = function interior(m) {
    box('Velaire · LED',[2.29,y-.008,1.676],[2.61,y+.008,1.68],'#fff4d4','hood');
    for(const x of [2.28,2.62])box('Velaire · lanko',[x-.003,y-.003,2.08],[x+.003,y+.003,2.45],ink,'hood');
  }
- for(const [x,X,d] of [[1.05,1.65,.6],[1.65,2.25,.6],[2.25,3.05,.38],[3.05,3.65,.38]]){
-   box('Nástavec',[x,.245,2.2],[X,d-.02,2.48],oak);
-   box('Nástavec · pod kastlíkem',[x,0,2.2],[X,.245,2.295],oak);
-   box('Čelo nástavce',[x+.003,d-.02,2.205],[X-.003,d,2.475],x<2.25?oak:ivory,'r18_door');
+ // Reference elevation: continuous oak towers, open shelving and one ivory door.
+ m.boxes=m.boxes.filter(o=>!(/^(Horni (skrinka korpus|dubove celo|madlo|vlakna)|Rohova skrinka|Skrin s troubou|Vestavena lednice|VAR16 (samostatna|pas mezi)|D10 (kavovar|konvice)|Zdena pricka 1$)/.test(o.name)&&o.min[0]>1&&o.min[1]>=0));
+ // The oven fits in the end base unit. Keep the 45 cm dishwasher in its existing bay.
+ for(const o of m.boxes.filter(o=>/^(Trouba ve vysoke|Sklo trouby|Madlo trouby|Displej trouby)/.test(o.name))){
+   for(const v of [o.min,o.max]){v[0]+=1.4;v[2]-=.71;}
+   o.name=o.name.replace('ve vysoke skrini','pod deskou');
+ }
+ for(const o of m.meshes.filter(o=>o.name.startsWith('Knoflik trouby')))
+   for(const v of o.vertices){v[0]+=1.4;v[2]-=.71;}
+ move('Z02','Trouba pod pracovní deskou · vedlejší skříňka',[2.992,.04,.68]);
+ const ovenRoute=s.routes.find(r=>r.end==='Z02');
+ ovenRoute.status='Návrhová poloha';
+ for(const part of m.boxes.filter(o=>o.name.startsWith('E-Z02 segment '))){
+   const i=Number(part.name.split(' ').at(-1)),a=ovenRoute.path[i-1],b=ovenRoute.path[i];
+   part.min=a.map((v,k)=>Math.min(v,b[k])-.009);
+   part.max=a.map((v,k)=>Math.max(v,b[k])+.009);
+ }
+ box('Trouba · spodní zásuvka',[3.054,.565,.1],[3.647,.597,.233],oak);
+ for(const x of [3.05,3.632])box('Trouba · bok',[x,0,.1],[x+.018,.568,.86],oak);
+ box('Trouba · police',[3.068,0,.218],[3.632,.56,.236],oak);
+ for(const x of [1.05,1.65]){
+   const bottom=x===1.05?.08:.86;
+   box('Vysoká skříň',[x,0,bottom],[x+.6,.57,2.295],oak);
+   box('Vysoká skříň · nad rozvodem',[x,.245,2.295],[x+.6,.57,2.48],oak);
+   if(x===1.05)box('Lednice · spodní čelo',[x+.003,.57,.085],[x+.597,.6,.853],oak,'r18_door');
+   box('Vysoká skříň · dubové čelo',[x+.003,.57,.86],[x+.597,.6,2.478],oak,'r18_door');
+   const h=x===1.05?1.595:1.689;
+   box('Svislá úchytka',[h,.6,1.18],[h+.014,.63,1.46],brass,'r18_door');
+ }
+ box('Lednice · úchyt',[1.595,.6,.56],[1.609,.63,.81],brass,'r18_door');
+ box('Horní skříňka',[3.05,0,1.46],[3.65,.36,2.295],ivory);
+ box('Horní skříňka · nástavec',[3.05,.245,2.295],[3.65,.36,2.48],ivory);
+ box('Horní skříňka · čelo',[3.055,.36,1.46],[3.65,.385,2.48],ivory,'r18_door');
+ box('Knopka',[3.09,.385,1.57],[3.115,.417,1.6],brass,'r18_door');
+ box('Otevřená nika · záda',[2.25,0,1.46],[3.05,.022,2.29],'#a79c8c');
+ box('Nika · kryt rozvodu',[2.25,.245,2.295],[3.05,.27,2.48],ivory);
+ for(const z of [1.46,1.66,1.86,2.06,2.28,2.46])
+   box('Nika · police',[2.25,z>2.3?.27:0,z],[3.05,.36,z+.02],ivory);
+ for(let i=0;i<6;i++)box('Talíř',[2.36,.06,1.48+i*.019],[2.65,.33,1.496+i*.019],'#f6efe3');
+ for(let i=0;i<5;i++)box('Hrnek',[2.36+i*.125,.19,1.68],[2.45+i*.125,.29,1.79],i%2?'#aab4aa':ivory);
+ box('Zástěna',[2.25,0,.9],[3.65,.012,1.46],'#999081');
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+   const x=1.57+i*.59,z=.30+j*.25;
+   box('Ostrůvek · úchyt',[x-.071,1.508,z],[x+.071,1.54,z+.014],brass);
+ }
+ // Pair of abstract prints over the table.
+ for(const [x,z,w,h] of [[1.63,1.52,.62,.7],[2.32,1.06,1.04,1.16]]){
+   box('Obraz · podklad',[x,3.415,z],[x+w,3.45,z+h],'#c6af8b','art');
+   for(const [u,v,U,V,c] of [[.06,.08,.56,.47,'#457c76'],[.56,.5,.95,.94,'#688d83'],[.45,.04,.54,.97,'#a64c33'],[.13,.53,.31,.89,'#8a5b42'],[.72,.19,.94,.46,'#ded1ab']])
+     box('Obraz · barva',[x+w*u,3.407,z+h*v],[x+w*U,3.415,z+h*V],c,'art');
  }
  // Shorten the wall shelf to free the corner for a 60 cm pantry.
  for(const o of m.boxes.filter(o=>o.name.startsWith('Police zapad stredni'))){
@@ -59,14 +105,30 @@ module.exports = function interior(m) {
  }
  for(const o of m.meshes.filter(o=>o.name.startsWith('Kytka zapad stredni')))
    for(const v of o.vertices)v[1]-=.25;
- box('Spíž · záda',[.02,3.4,0],[.62,3.44,2.48],oak);
- for(const x of [.02,.6])box('Spíž · bok',[x,2.86,0],[x+.02,3.4,2.48],oak);
- for(const z of [.06,1.82,2.14,2.45])box('Spíž · police',[.04,2.86,z],[.6,3.4,z+.03],ivory);
+ box('Spíž · záda',[.02,3.415,0],[.62,3.44,2.48],oak);
+ for(const x of [.02,.6])box('Spíž · bok',[x,2.86,0],[x+.02,3.415,2.48],oak);
+ for(const z of [.06,2.14,2.45])box('Spíž · police',[.04,2.86,z],[.6,3.4,z+.03],ivory);
+ const dryStart=m.boxes.length;
  for(const z of [.13,.48,.83,1.18,1.53]){
    box('Spíž · výsuv',[.055,2.89,z],[.585,3.38,z+.035],ivory);
    box('Spíž · čelo výsuvu',[.055,2.875,z],[.585,2.895,z+.13],oak);
    for(let j=0;j<4;j++)box('Dóza',[.08+j*.125,2.97,z+.035],[.18+j*.125,3.1,z+.23-j*.02],['#dfb26c','#9c5841','#e6d8bc','#828970'][j]);
  }
+ for(const o of m.boxes.slice(dryStart))o.group='dry';
+ // Alternative refrigerated niche, clear 56 × 55 × 178 cm.
+ box('Chladicí skříň · horní police',[.04,2.86,1.87],[.6,3.415,1.9],ivory,'cold');
+ box('Chladicí skříň · záda',[.04,3.39,.09],[.6,3.415,1.87],'#d2dede','cold');
+ for(const z of [.72,1.07,1.32,1.57]){
+   box('Chladicí skříň · sklo',[.05,2.9,z],[.59,3.39,z+.018],'#bfd6db','cold');
+   for(let j=0;j<4;j++)box('Potraviny',[.09+j*.12,3,z+.018],[.18+j*.12,3.13,z+.16-j*.015],['#76954c','#be6543','#ecb761','#eee3ca'][j],'cold');
+ }
+ for(const z of [.11,.41,.78]){
+   box(z>.75?'EasyFresh':'Sklepní zásuvka',[.056,2.89,z],[.584,3.37,z+.24],z>.75?'#a1be9b':'#9db5be','cold');
+   box('Madlo zásuvky',[.17,2.87,z+.19],[.47,2.89,z+.208],ivory,'cold');
+ }
+ box('Chladicí skříň · displej',[.05,2.87,1.796],[.59,2.94,1.86],ink,'cold');
+ box('Chladicí skříň · kontrolka',[.29,2.86,1.814],[.35,2.87,1.844],'#79dded','cold');
+ socket('Z-SP','OB','Rezerva pro chlazenou spíž',[.32,3.421,2.04]);
  box('Spíž · dveře',[.02,2.84,.045],[.62,2.86,2.475],oak,'pantry');
  box('Spíž · úchyt',[.56,2.805,.92],[.58,2.84,1.27],brass,'pantry');
  box('Odsávání v desce',[2.42,1.68,.914],[2.48,2.12,.92],ink,'downdraft');
@@ -123,9 +185,9 @@ module.exports = function interior(m) {
    const x=-4.71+j*.061;
    box('Dubová lamela',[x,-3.6,.01],[x+.045,-3.56,2.47],j%3===0?'#97633a':oak,'wall');
  }
- box('Lůžko',[-3.23,-3.56,.04],[-1.24,-2.62,.29],oak);
- box('Matrace',[-3.22,-3.55,.29],[-1.25,-2.63,.47],'#d2ccc0');
- box('Přehoz',[-3.1,-3.54,.47],[-1.37,-2.64,.5],'#999e96');
+ box('Lůžko',[-3.27,-3.56,.04],[-1.23,-2.12,.29],oak);
+ box('Matrace',[-3.25,-3.54,.29],[-1.25,-2.14,.47],'#d2ccc0');
+ box('Přehoz',[-3.1,-3.54,.47],[-1.37,-2.15,.5],'#999e96');
  // Soft rounded cushions, tilted against the slats.
  for(let i=0;i<3;i++){
    const vertices=[],faces=[];
@@ -178,7 +240,17 @@ module.exports = function interior(m) {
    if(/futon/.test(o.name))o.color='#454443';
    if(/Koupelna kamen|WC seda dlazba/.test(o.name))o.color='#49453f';
    if(o.group==='bath_luxfer')o.color='#739690';
-   if(/Svetla pracovni/.test(o.name))o.color='#a99a84';
+   if(/Svetla pracovni|Ostrůvek · kámen/.test(o.name)){o.color='#877c6d';o.material='stone';}
+   if(/^(Vysoká skříň|Lednice · spodní|Ostrůvek · dub|Zásuvka$|Spíž · dveře|Spíž · bok|Vysuv kose dubove|Mycka dubove|Trouba · spodní)/.test(o.name)){
+     o.color='#aa7850';o.material='oak';
+   }
+   if(/^Zidle .* noha/.test(o.name)){
+     o.color='#504b41';
+     const seat=m.meshes.find(s=>s.name===o.name.slice(0,7)+' sedak');
+     const center=[0,1].map(i=>seat.vertices.reduce((v,p)=>v+p[i],0)/seat.vertices.length);
+     for(const p of o.vertices)for(let i=0;i<2;i++)p[i]=center[i]+(p[i]-center[i])*(1.28-p[2]*1.18);
+   }
+   if(/^Jidelni stul/.test(o.name))o.color='#b27e50';
    if(o.group==='wall'){
      const [x,y]=o.min||o.vertices[0];
      if(y>3.32&&x>=-3.61)o.color='#4d4740';
@@ -204,6 +276,7 @@ module.exports = function interior(m) {
  for(const o of m.meshes.filter(o=>o.name.includes('5BF')))o.vertices=o.vertices.map(rotateBed);
  for(const o of m.boxes.filter(o=>/5BF|^Loznice (velky|obraz)/.test(o.name))){
    const a=rotateBed(o.min),b=rotateBed(o.max);
+   if(o.name.startsWith('Loznice'))o.group='bed_art';
    o.min=[b[0],a[1],a[2]];o.max=[a[0],b[1],b[2]];
  }
  m.boxes=m.boxes.filter(o=>!/68C|68D|^DV3 (?!zaruben)/.test(o.name));
@@ -217,18 +290,42 @@ module.exports = function interior(m) {
  strip.min=[3.335,-3.54,2.428];strip.max=[5.685,-3.50,2.452];
  move('S05','Ložnice · hlavní světlo',[3.715,-.17,1.1]);
  move('S17','Roleta ložnice',[3.715,-.17,.96]);
- for(const [x,X,count] of [[3.15,3.67,1],[4.63,5.86,3]]){
-   box('Vestavba · záda',[x,-.18,.02],[X,-.15,2.48],oak);
-   for(const z of [.03,.48,.93,1.38,1.83,2.44])box('Police',[x,-.72,z],[X,-.18,z+.03],oak);
+ // One narrow front, two wide leaves and a continuous row bridging the entry.
+ const graphite='#575650';
+ for(const [x,X,count] of [[3.15,3.67,1],[4.63,5.86,2]]){
+   box('Vestavba · záda',[x,-.18,.02],[count===2?5.68:X,-.15,2.045],graphite);
+   // Leave the heating riser accessible behind the window-side unit.
+   const back=count===2?-.415:-.18;
+   if(count===2)box('Kryt stoupačky',[5.68,back,.02],[X,-.4,2.46],graphite);
+   for(const z of [.03,.48,.93,1.38,1.83,2.015]){
+     box('Police',[x+.02,-.715,z],[count===2?5.68:X-.02,-.18,z+.03],oak);
+     if(count===2)box('Police u stoupačky',[5.68,-.715,z],[X-.02,back,z+.03],oak);
+   }
    for(let i=0;i<count;i++){
      const w=(X-x)/count,l=x+i*w;
-     box('Vestavba · bok',[l,-.72,.02],[l+.018,-.18,2.48],oak);
-     box('Otočné dveře',[l+.003,-.74,.03],[l+w-.003,-.72,2.47],ivory,'r18_door');
-     const h=l+(i%2?.04:w-.05);
-     box('Úchytka',[h,-.77,.85],[h+.014,-.74,1.28],brass,'r18_door');
+     box('Vestavba · bok',[l,-.72,.02],[l+.018,-.18,2.045],graphite);
+     box('Otočné dveře',[l+.005,-.74,.03],[l+w-.005,-.72,2.044],graphite,'r18_door');
+     box('Stín spáry',[l,-.727,.03],[l+.005,-.722,2.044],'#272724','r18_door');
+     const h=l+(i%2?.052:w-.076);
+     box('Knopka šatní skříně',[h,-.77,1.04],[h+.024,-.74,1.064],'#aca48e','r18_door');
    }
-   box('Vestavba · bok',[X-.018,-.72,.02],[X,-.18,2.48],oak);
+   box('Vestavba · bok',[X-.018,-.72,.02],[X,back,2.045],graphite);
  }
+ box('Vodorovná spára',[3.15,-.735,2.044],[5.86,-.72,2.052],'#282824','r18_door');
+ box('Most nad dveřmi',[3.15,-.72,2.05],[5.86,-.415,2.075],graphite);
+ box('Most · zadní část',[3.15,-.415,2.05],[5.68,-.15,2.075],graphite);
+ box('Vestavba · horní deska',[3.15,-.72,2.46],[5.86,-.415,2.48],graphite);
+ box('Vestavba · zadní deska',[3.15,-.415,2.46],[4.18,-.15,2.48],graphite);
+ box('Vestavba · zadní deska',[4.36,-.415,2.46],[5.68,-.15,2.48],graphite);
+ for(let i=0;i<3;i++){
+   const x=3.15+i*.903;
+   box('Vestavba · příčka',[x,-.72,2.075],[x+.018,-.15,2.46],graphite);
+   box('Stín spáry',[x,-.727,2.052],[x+.005,-.722,2.478],'#272724','r18_door');
+   box('Vestavba · horní čelo',[x+.003,-.74,2.052],[x+.9,-.72,2.478],graphite,'r18_door');
+   const h=x+(i===0?.8:i===1?.08:.4);
+   box('Horní knopka',[h,-.766,2.14],[h+.024,-.74,2.164],'#aca48e','r18_door');
+ }
+ box('Vestavba · bočnice',[5.842,-.72,2.075],[5.86,-.415,2.46],graphite);
  const door=m.doors.items.find(o=>o.id==='DV3');
  Object.assign(door,{type:'hinged',hinge:[4.526,-.14],angle:90,leaf_width_m:.745,status:'Otočné do ložnice'});
  delete door.slide;

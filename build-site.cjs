@@ -41,7 +41,7 @@ renderer=renderer.replace(' if(acLegend)acLegend.hidden=!hvac.checked;', '');
 renderer=renderer.replace(/    svcDetail\.textContent=[^\n]*/, "    svcDetail.textContent=selected?selected.label+' · výška '+selected.xyz[2].toFixed(2)+' m':'';");
 renderer=renderer.replace(/    const desc=\{[^\n]*\};/, "    const desc={practical:'Vybavení',light:'L = světlo',interior:'',socket:'Z = zásuvka · S = vypínač · R = rozvaděč',electric:'Elektrické okruhy',water:'SV = studená voda · TV = teplá voda · tečkovaně = odpad',hood:'Trasa odtahu',data:'Datové a AV propojení'};");
 renderer=renderer.replace("b.group==='ac_soffit'&&(!ceiling.checked||hvac.checked)", "b.group==='ac_soffit'&&!hvac.checked")
- .replace("if(b.hidden)continue;", "if(b.hidden||(b.group==='pantry'&&(pantry.checked||inspect.checked))||(b.group==='hood'&&!overhead.checked)||(b.group==='downdraft'&&overhead.checked)||(focus==='balcony'&&b.group.startsWith('shutter')))continue;")
+ .replace("if(b.hidden)continue;", "if(b.hidden||(b.group==='cold'&&!cold.checked)||(b.group==='dry'&&cold.checked)||(b.group==='art'&&(el>1.5||(cut.checked&&Math.sin(az)>0)))||(b.group==='pantry'&&(pantry.checked||inspect.checked))||(b.group==='hood'&&!overhead.checked)||(b.group==='downdraft'&&overhead.checked)||(focus==='balcony'&&b.group.startsWith('shutter')))continue;")
  .replace("['Venkovní',[-4.45,2.80,2.55]]","['Vstup',[-3.5,.75,2.4]]");
 // Register the current room controls.
 const anchor='new ResizeObserver(draw).observe(canvas);';
