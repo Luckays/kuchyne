@@ -85,7 +85,7 @@ module.exports = function interior(m) {
  m.meshes=m.meshes.filter(o=>!/^Byt .* (52F|658|67F)\b/.test(o.name));
  for(let j=0;j<57;j++){
    const x=-4.71+j*.061;
-   box('Dubová lamela',[x,-3.6,.01],[x+.045,-3.56,2.47],j%3===0?'#97633a':oak);
+   box('Dubová lamela',[x,-3.6,.01],[x+.045,-3.56,2.47],j%3===0?'#97633a':oak,'wall');
  }
  box('Lůžko',[-3.23,-3.56,.04],[-1.24,-2.62,.29],oak);
  box('Matrace',[-3.22,-3.55,.29],[-1.25,-2.63,.47],'#d2ccc0');
@@ -103,7 +103,12 @@ module.exports = function interior(m) {
  for(const x of [-4.21,-3.78])for(const y of [-2.9,-2.63])box('Noha',[x,y,0],[x+.032,y+.032,.43],ink);
  box('Pracovní stůl',[-4.67,-2.35,.72],[-4.06,-1.13,.76],ivory);
  for(const x of [-4.54,-4.13])for(const y of [-2.31,-1.2])box('Noha',[x,y,0],[x+.04,y+.04,.72],ivory);
- box('Šatní skříň',[-4.7,-.72,.02],[-2.22,-.15,2.47],oak);
+ box('Záda skříně',[-4.7,-.18,.02],[-2.22,-.15,2.47],oak);
+ for(let j=0;j<=5;j++){
+   const x=-4.7+j*.492;
+   box('Bok skříně',[x,-.72,.02],[x+.02,-.18,2.47],ivory);
+ }
+ for(const z of [.02,.47,1.98,2.44])box('Police skříně',[-4.7,-.72,z],[-2.22,-.18,z+.03],ivory);
  for(let j=0;j<5;j++){
    const x=-4.7+j*.496;
    box('Dveře skříně',[x+.004,-.745,.03],[x+.492,-.72,2.47],ivory,'r18_door');
@@ -128,7 +133,7 @@ module.exports = function interior(m) {
    }
  }
  socket('Z-PO','PO','Napájení osvětlení za skříní',[-2.53,-.17,.35]);
- box('LED skříně',[-4.68,-.76,2.1],[-2.25,-.75,2.13],'#ffe7ac');
+ box('LED skříně',[-4.68,-.71,2.1],[-2.25,-.69,2.13],'#ffe7ac');
  const mirror=m.boxes.find(o=>o.name==='D07 zrcadlo chodba');
  mirror.name='Chodba · chytré zrcadlo';mirror.color='#93adb3';
  for(const y of [-1.29,-.73])box('LED zrcadla',[1.178,y,.3],[1.19,y+.018,1.98],'#fff4d4');
