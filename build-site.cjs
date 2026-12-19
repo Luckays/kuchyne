@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-const model=require('./model-updates.cjs')(JSON.parse(read('apartment-model.json')));
+const model=require('./interior.cjs')(require('./model-updates.cjs')(JSON.parse(read('apartment-model.json'))));
 if(model.version!==20)throw Error('Review adapter before changing model revision');
 const original=read('apartment-viewer.html');
 let renderer=original.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -37,6 +37,9 @@ renderer=renderer.replace(",acLegend=root.querySelector('[data-ac-legend]')", ''
 renderer=renderer.replace(' if(acLegend)acLegend.hidden=!hvac.checked;', '');
 renderer=renderer.replace(/    svcDetail\.textContent=[^\n]*/, "    svcDetail.textContent=selected?selected.label+' · výška '+selected.xyz[2].toFixed(2)+' m':'';");
 renderer=renderer.replace(/    const desc=\{[^\n]*\};/, "    const desc={practical:'Vybavení',light:'L = světlo',interior:'',socket:'Z = zásuvka · S = vypínač · R = rozvaděč',electric:'Elektrické okruhy',water:'SV = studená voda · TV = teplá voda · tečkovaně = odpad',hood:'Trasa odtahu',data:'Datové a AV propojení'};");
+renderer=renderer.replace("b.group==='ac_soffit'&&(!ceiling.checked||hvac.checked)", "b.group==='ac_soffit'&&!hvac.checked")
+ .replace("if(b.hidden)continue;", "if(b.hidden||(b.group==='hood'&&!overhead.checked)||(b.group==='downdraft'&&overhead.checked)||(focus==='balcony'&&b.group.startsWith('shutter')))continue;")
+ .replace("['Venkovní',[-4.45,2.80,2.55]]","['Vstup',[-3.5,.75,2.4]]");
 // Register the current room controls.
 const anchor='new ResizeObserver(draw).observe(canvas);';
 renderer=renderer.replace(anchor,read('room-adapter.js')+'\n'+anchor);
@@ -46,5 +49,9 @@ let html=read('site-shell.html').replace('__STYLE__',()=>read('site.css')).repla
 html=html.replace(/[\t ]+$/gm,'');
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 if(/__[A-Z_]+__/.test(html))throw Error('Unresolved template token');
-fs.writeFileSync(path.join(__dirname,'index.html'),html);
-console.log(`Built index.html: ${Buffer.byteLength(html)} bytes; apartment revision ${model.version}`);
+module.exports=html;
+if(require.main===module){
+ const locked=require('./protect.cjs')(html,read('lock.html'),process.env.BYT_PASSWORD);
+ fs.writeFileSync(path.join(__dirname,'index.html'),locked);
+}
+console.log(`Prepared viewer: ${Buffer.byteLength(html)} bytes; apartment revision ${model.version}`);

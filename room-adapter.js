@@ -1,4 +1,6 @@
 // Shared geometry for all room views.
+const overhead=root.querySelector('[data-overhead]');
+overhead.onchange=()=>draw();
 const cleaning=root.querySelector('[data-cleaning]');
 const glazing=root.querySelector('[data-glazing]');
 const panControl=root.querySelector('[data-pan-mode]');
@@ -15,17 +17,19 @@ function clipRoomPolygon(vertices,bounds,pad){
  return result;
 }
 Object.assign(roomViews, {
-  living:{b:[0,0,5.87,3.45],c:[2.94,1.72,1.1],a:-.85,e:.8,room:'OB'},
+  living:{b:[0,0,5.87,3.45],c:[2.94,1.72,1.1],a:2.24,e:.9,room:'OB'},
   bath:{b:[1.305,-2.55,3.05,-.15],c:[2.18,-1.35,1.1],a:-.85,e:.8,room:'KO'},
   wc:{b:[1.305,-3.6,3.05,-2.55],c:[2.18,-3.07,1],a:-.9,e:.95,room:'WC'},
   wardrobe:{b:[-1.11,-3.6,-.12,-1.3],c:[-.615,-2.45,1.05],a:-.7,e:.85,room:'SA'},
-  hall:{b:[-1.11,-3.6,1.205,-.15],c:[.05,-1.87,1],a:-.7,e:.85,room:'CH'},
-  balcony:{b:[-5.01,-.15,-3.6,3.45],c:[-4.3,1.65,1.2],a:-2.6,e:.6,room:'BA'}
+  hall:{b:[-1.11,-3.6,1.205,-.15],c:[.05,-1.87,1],a:2.8,e:.92,room:'CH'},
+  balcony:{b:[-5.01,-.15,-3.6,3.45],c:[-4.3,1.65,1.2],a:-.86,e:.92,room:'BA'}
 });
+Object.assign(roomViews.children,{a:-.48,e:.98});
+Object.assign(roomViews.bedroom,{a:.67,e:.9});
 function roomFloor(rv){
  if(!rv)return [];
  const bounds=rv.room==='CH'?[[-.12,-3.6,1.205,-.15],[-1.11,-1.3,-.12,-.15]]:[rv.b];
- return bounds.map(b=>({name:'View floor',group:'floor',min:[b[0],b[1],-.06],max:[b[2],b[3],0],color:'#c5bba6'}));
+ return bounds.map(b=>({name:'View floor',group:'floor',min:[b[0],b[1],-.06],max:[b[2],b[3],0],color:rv.room==='PO'?'#bc956e':['KO','WC'].includes(rv.room)?'#736c64':'#d6c6ae'}));
 }
 let selectedRoom='all', selectedPlan=false;
 function selectRoom(key,plan=false){

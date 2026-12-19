@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Náš byt · Přístup</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4efe6;color:#233f39;font:16px system-ui}
+form{width:min(90vw,370px);padding:36px;border-radius:20px;background:#fffdf9;box-shadow:0 12px 45px #604d3514}
+h1{font:normal 40px Georgia;margin:12px 0 30px}
+label,small{font-size:13px;font-weight:600}small{letter-spacing:.18em;color:#896544}
+input,button{width:100%;padding:13px;border:1px solid #c8c6b9;border-radius:9px;font:inherit;margin-top:8px}
+button{color:white;background:#254e45;cursor:pointer;margin-top:18px;border:0}
+output{display:block;color:#9e422d;font-size:14px;margin-top:10px}
+</style>
+<form><small>SOUKROMÝ NÁVRH</small><h1>Náš byt</h1>
+<label>Heslo<input required autofocus type="password" autocomplete="current-password"></label>
+<button>Otevřít model</button><output role="alert"></output></form>
+<script>
+const form=document.querySelector('form');
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const output=form.querySelector('output');
+ if(!crypto.subtle){output.value='Otevři stránku přes HTTPS nebo jako místní soubor.';return;}
+ form.querySelector('button').disabled=true;
+ output.value='Odemykám…';
+ try{
+   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(form.querySelector('input').value),'PBKDF2',false,['deriveKey']);
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('__SALT__'),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes('__IV__')},key,bytes('__DATA__'));
+   document.open();document.write(new TextDecoder().decode(data));document.close();
+ }catch{
+   output.value='Nesprávné heslo nebo poškozený soubor.';
+   form.querySelector('button').disabled=false;
+   form.querySelector('input').select();
+ }
+};
+</script></html>
