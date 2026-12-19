@@ -53,7 +53,7 @@ function selectRoom(key,plan=false){
  selectedRoom=key;selectedPlan=plan;activeRoom=key==='all'?null:roomViews[key]?.room;
  focus=key==='all'?false:key;zoom=1;panX=0;panY=0;
  const rv=roomViews[key];az=plan?-Math.PI/2:(rv?.a??-.85);el=plan?Math.PI/2:(rv?.e??.95);
- if(key==='living'&&kitchenDetail.checked&&!plan){az=1.98;el=.54;}
+ if(key==='living'&&kitchenDetail.checked&&!plan){az=-.48;el=.62;}
  populatePoints();draw();
 }
 window.apartmentUI={select:selectRoom,pan(enabled){panMode=enabled;canvas.style.cursor=enabled?'move':'grab';},reset(){ceiling.checked=false;hvac.checked=false;cut.checked=true;panX=0;panY=0;draw();},zoom(factor){zoom=Math.max(.55,Math.min(2.5,zoom*factor));draw();}};

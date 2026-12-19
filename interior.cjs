@@ -29,10 +29,15 @@ module.exports = function interior(m) {
    box(id+' '+label,xyz.map(v=>v-.035),xyz.map(v=>v+.035),'#c0763d','svc_socket');
  }
  box('Ostrůvek · sokl',[1.31,1.6,0],[3.58,2.2,.1],ink);
- box('Ostrůvek · dub',[1.27,1.56,.1],[3.63,2.24,.86],oak);
  box('Ostrůvek · kámen',[1.25,1.53,.86],[3.65,2.27,.9],'#a99a84');
- for(let i=0;i<4;i++)for(let j=0;j<3;j++)
-   box('Zásuvka',[1.28+i*.59,1.54,.11+j*.25],[1.86+i*.59,1.56,.35+j*.25],oak);
+ for(const [x,X] of [[1.27,2.15],[2.75,3.63]]){
+   box('Ostrůvek · dub',[x,1.56,.1],[X,2.24,.86],oak);
+   for(let j=0;j<3;j++){
+     box('Zásuvka',[x+.005,1.54,.11+j*.25],[X-.005,1.56,.35+j*.25],oak);
+     const mid=(x+X)/2,z=.30+j*.25;
+     box('Ostrůvek · úchyt',[mid-.071,1.508,z],[mid+.071,1.54,z+.014],brass);
+   }
+ }
  for(const o of m.meshes){
    if(/^(Cerna varna|Varny kruh)/.test(o.name))
      o.vertices=o.vertices.map(([x,y,z])=>[2.45+.915-y,1.9+x-3.35,z]);
@@ -48,25 +53,57 @@ module.exports = function interior(m) {
    for(const x of [2.28,2.62])box('Velaire · lanko',[x-.003,y-.003,2.08],[x+.003,y+.003,2.45],ink,'hood');
  }
  // Reference elevation: continuous oak towers, open shelving and one ivory door.
- m.boxes=m.boxes.filter(o=>!(/^(Horni (skrinka korpus|dubove celo|madlo|vlakna)|Rohova skrinka|Skrin s troubou|Vestavena lednice|VAR16 (samostatna|pas mezi)|D10 (kavovar|konvice)|Zdena pricka 1$)/.test(o.name)&&o.min[0]>1&&o.min[1]>=0));
- // The oven fits in the end base unit. Keep the 45 cm dishwasher in its existing bay.
+ m.boxes=m.boxes.filter(o=>!(/^(Horni (skrinka korpus|dubove celo|madlo|vlakna)|Rohova skrinka|Skrin s troubou|Vestavena lednice|VAR16 (samostatna|pas mezi|leva pevna|prava vypln|sokl pod pevnou)|D10 (kavovar|konvice)|Zdena pricka 1$)/.test(o.name)&&o.min[0]>1&&o.min[1]>=0));
+ // Rotate the oven towards the aisle. Keep the centre line of the hob.
+ const ovenBody=m.boxes.find(o=>o.name==='Trouba ve vysoke skrini - telo');
+ const ovenAxis=(ovenBody.min[0]+ovenBody.max[0])/2;
+ const intoIsland=([x,y,z])=>[2.45+ovenAxis-x,2.14-y,z-.78];
  for(const o of m.boxes.filter(o=>/^(Trouba ve vysoke|Sklo trouby|Madlo trouby|Displej trouby)/.test(o.name))){
-   for(const v of [o.min,o.max]){v[0]+=1.4;v[2]-=.71;}
-   o.name=o.name.replace('ve vysoke skrini','pod deskou');
+   const a=intoIsland(o.min),b=intoIsland(o.max);
+   o.min=[b[0],b[1],a[2]];o.max=[a[0],a[1],b[2]];
+   o.name=o.name.replace('ve vysoke skrini','v ostrůvku');
  }
  for(const o of m.meshes.filter(o=>o.name.startsWith('Knoflik trouby')))
-   for(const v of o.vertices){v[0]+=1.4;v[2]-=.71;}
- move('Z02','Trouba pod pracovní deskou · vedlejší skříňka',[2.992,.04,.68]);
- const ovenRoute=s.routes.find(r=>r.end==='Z02');
- ovenRoute.status='Návrhová poloha';
- for(const part of m.boxes.filter(o=>o.name.startsWith('E-Z02 segment '))){
-   const i=Number(part.name.split(' ').at(-1)),a=ovenRoute.path[i-1],b=ovenRoute.path[i];
-   part.min=a.map((v,k)=>Math.min(v,b[k])-.009);
-   part.max=a.map((v,k)=>Math.max(v,b[k])+.009);
+   o.vertices=o.vertices.map(intoIsland);
+ box('Trouba · spodní lišta',[2.15,1.54,.1],[2.75,1.56,.148],oak);
+ box('Trouba · police',[2.15,1.56,.148],[2.75,2.16,.169],oak);
+ box('Trouba · zadní panel',[2.15,2.16,.1],[2.75,2.24,.86],oak);
+ box('Trouba · horní lišta',[2.15,1.54,.772],[2.75,1.56,.86],oak);
+ // The hinge runs along X, so only the appliance geometry moves along X.
+ const dishwasher=m.boxes.filter(o=>o.group==='dishwasher'||o.group==='dishwasher_door');
+ const dx=3.051-Math.min(...dishwasher.map(o=>o.min[0]));
+ for(const part of dishwasher){part.min[0]+=dx;part.max[0]+=dx;}
+ m.boxes.find(o=>o.name==='Mineralni sokl pod drezem').max[0]=3.05;
+ box('Úzká skříňka u myčky',[3.502,0,.08],[3.65,.57,.86],oak);
+ box('Úzká skříňka · čelo',[3.505,.57,.09],[3.647,.6,.855],oak);
+ box('Vysoká skříň · spodní díl',[1.65,0,.08],[2.25,.57,.86],oak);
+ box('Vysoká skříň · spodní čelo',[1.653,.57,.085],[2.247,.6,.853],oak,'r18_door');
+ box('Svislá úchytka',[1.689,.6,.56],[1.703,.63,.81],brass,'r18_door');
+
+ // Leave the island feed untraced until the floor installation is designed.
+ s.routes=s.routes.filter(r=>r.end!=='Z02');
+ m.boxes=m.boxes.filter(o=>!o.name.startsWith('E-Z02 segment '));
+ move('Z02','Ostrůvek · trouba pod varnou deskou',[2.45,2.12,.32]);
+ move('V09','Myčka vedle dřezu · napojení',[3.14,.09,.3]);
+ const paths={
+   'OD-mycka':[[3.14,.09,.3],[2.94,.09,.3],[2.68,.09,.3],[2.68,.18,.3],[2.68,.18,.4]],
+   'SV-hadice-mycky':[[2.4,.13,.48],[2.4,.09,.48],[3.14,.09,.48],[3.14,.09,.3]]
+ };
+ for(const r of s.routes.filter(r=>paths[r.id])){
+   r.path=paths[r.id];r.note='Orientační propojení myčky s dřezovou skříňkou.';
+   for(const part of m.boxes.filter(o=>o.name.startsWith(r.id+' segment '))){
+     const i=Number(part.name.split(' ').at(-1)),a=r.path[i-1],b=r.path[i];
+     part.min=a.map((v,k)=>Math.min(v,b[k])-.009);
+     part.max=a.map((v,k)=>Math.max(v,b[k])+.009);
+   }
  }
- box('Trouba · spodní zásuvka',[3.054,.565,.1],[3.647,.597,.233],oak);
- for(const x of [3.05,3.632])box('Trouba · bok',[x,0,.1],[x+.018,.568,.86],oak);
- box('Trouba · police',[3.068,0,.218],[3.632,.56,.236],oak);
+ for(const p of s.points.filter(p=>['Z02','Z04','V08','V09'].includes(p.id))){
+   p.status='Návrhová poloha';p.note='Ověřit podle vybraného spotřebiče.';
+ }
+ s.routes.find(r=>r.end==='Z04').status='Návrhová poloha';
+ m.kitchen_revision={version:17,status:'Trouba v ostrůvku, myčka 45 cm vedle dřezu.'};
+ s.warnings=s.warnings.filter(w=>!w.includes('myčka pod troubou'));
+ s.warnings.push('Ověřit prostor pro troubu a případné odsávání v desce podle montážních výkresů.');
  for(const x of [1.05,1.65]){
    const bottom=x===1.05?.08:.86;
    box('Vysoká skříň',[x,0,bottom],[x+.6,.57,2.295],oak);
@@ -88,10 +125,6 @@ module.exports = function interior(m) {
  for(let i=0;i<6;i++)box('Talíř',[2.36,.06,1.48+i*.019],[2.65,.33,1.496+i*.019],'#f6efe3');
  for(let i=0;i<5;i++)box('Hrnek',[2.36+i*.125,.19,1.68],[2.45+i*.125,.29,1.79],i%2?'#aab4aa':ivory);
  box('Zástěna',[2.25,0,.9],[3.65,.012,1.46],'#999081');
- for(let i=0;i<4;i++)for(let j=0;j<3;j++){
-   const x=1.57+i*.59,z=.30+j*.25;
-   box('Ostrůvek · úchyt',[x-.071,1.508,z],[x+.071,1.54,z+.014],brass);
- }
  // Pair of abstract prints over the table.
  for(const [x,z,w,h] of [[1.63,1.52,.62,.7],[2.32,1.06,1.04,1.16]]){
    box('Obraz · podklad',[x,3.415,z],[x+w,3.45,z+h],'#c6af8b','art');
@@ -133,7 +166,7 @@ module.exports = function interior(m) {
  box('Spíž · úchyt',[.56,2.805,.92],[.58,2.84,1.27],brass,'pantry');
  box('Odsávání v desce',[2.42,1.68,.914],[2.48,2.12,.92],ink,'downdraft');
  for(let i=0;i<14;i++)box('Mřížka',[2.423,1.7+i*.03,.92],[2.477,1.705+i*.03,.923],'#999999','downdraft');
- move('Z03','Ostrůvek · varná deska',[2.45,1.9,.45]);
+ move('Z03','Ostrůvek · varná deska',[2.45,2.12,.72]);
  move('Z07','Ostrůvek · malé spotřebiče',[1.27,1.88,.74]);
  move('Z05','Rezerva pro stropní digestoř',[2.45,1.9,2.43]);
  move('L02','Světlo u varné desky',[3.27,1.9,2.46]);

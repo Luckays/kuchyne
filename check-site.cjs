@@ -70,6 +70,18 @@ for(const o of model.boxes.filter(o=>o.group==='shutter_curtain'&&!o.hidden)){
 const strip=model.boxes.find(o=>o.name.startsWith('L15 '));
 assert(strip.min[1]>-3.6&&strip.max[0]<5.87);
 const hob=model.meshes.find(o=>o.name==='Cerna varna deska');
+const oven=model.boxes.find(o=>o.name==='Trouba v ostrůvku - telo');
+const doorDW=model.boxes.find(o=>o.name==='Mycka dubove celo');
+assert(oven.min[1]>1.53&&oven.max[1]<2.27&&oven.max[2]<.86);
+assert(Math.abs(oven.min[0]+oven.max[0]-4.9)<1e-6);
+assert(doorDW.min[0]>3.05&&doorDW.max[0]<3.505);
+const [hingeY,hingeZ]=model.dishwasher_hinge;
+const reach=Math.max(...model.boxes.filter(o=>o.group==='dishwasher_door').map(o=>hingeY+Math.hypot(o.max[2]-hingeZ,o.max[1]-hingeY)));
+assert(reach<1.508,'Dishwasher must clear island pulls');
+for(const route of model.services.routes.filter(o=>o.start==='V09'||o.end==='V09')){
+ for(const [id,p] of [[route.start,route.path[0]],[route.end,route.path.at(-1)]])
+   assert.deepEqual(p,model.services.points.find(o=>o.id===id).xyz);
+}
 const hood=model.boxes.find(o=>o.name.startsWith('Klarstein'));
 for(const axis of [0,1]){
  const v=hob.vertices.map(p=>p[axis]);
